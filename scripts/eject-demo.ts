@@ -1,11 +1,11 @@
+import { execFileSync } from 'node:child_process'
 import { existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 
 /**
  * Removes the example "notes" feature.
  *
  * Everything demo-related is either a whole file or a block wrapped in
- * `demo:start` / `demo:end` markers, so removing it is exact rather than a
- * guess. Run `npm run db:generate` afterwards to record the dropped table.
+ * `demo:start` / `demo:end` markers, so removal is exact rather than a guess.
  */
 
 const FILES = [
@@ -15,16 +15,24 @@ const FILES = [
   'tests/unit/notes-demo.test.ts',
 ]
 
-const EDIT = ['src/db/schema.ts', 'src/db/seed.ts', 'src/client/App.tsx', 'src/server/app.ts']
+const EDIT = [
+  'src/db/schema.ts',
+  'src/db/seed.ts',
+  'src/server/app.ts',
+  'src/client/App.tsx',
+  'src/client/pages/Home.tsx',
+]
 
-const BLOCK = /[ \t]*\/\* demo:start[\s\S]*?demo:end \*\/\n?/g
+/** Matches both `/* demo:start *​/` and the JSX form `{/* demo:start *​/}`. */
+const BLOCK = /[ \t]*\{?\/\* demo:start[\s\S]*?demo:end \*\/\}?\n?/g
 
-let removed = 0
+let changed = 0
+
 for (const file of FILES) {
   if (existsSync(file)) {
     rmSync(file)
-    console.log(`removed ${file}`)
-    removed++
+    console.log(`removed  ${file}`)
+    changed++
   }
 }
 
@@ -34,14 +42,20 @@ for (const file of EDIT) {
   const after = before.replace(BLOCK, '')
   if (after !== before) {
     writeFileSync(file, after)
-    console.log(`cleaned ${file}`)
-    removed++
+    console.log(`cleaned  ${file}`)
+    changed++
   }
 }
 
-if (!removed) {
-  console.log('The demo feature is already gone.')
-} else {
-  console.log('\nNext: npm run db:generate  (records the dropped table)')
-  console.log('Then: npm run verify')
+if (!changed) {
+  console.log('The example feature is already gone.')
+  process.exit(0)
 }
+
+// Removing the blocks leaves imports behind that nothing uses any more.
+console.log('\ntidying up…')
+execFileSync('npx', ['biome', 'check', '--write', '.'], { stdio: 'inherit' })
+
+console.log('\nDone. Next:')
+console.log('  npm run db:generate   # record the dropped table')
+console.log('  npm run verify')
