@@ -1,5 +1,6 @@
 import { Hono } from 'hono'
 import { HTTPException } from 'hono/http-exception'
+import type { MigrationStatus } from '~/db/status'
 import { env } from '~/env'
 import type { MeResponse } from '~/shared/types'
 import { auth } from './auth'
@@ -11,13 +12,27 @@ import { notesRoutes } from './routes/notes'
 /* demo:end */
 import type { AppEnv } from './types'
 
+/**
+ * Filled in at boot by src/server/index.ts and reported by /api/health, so the
+ * doctor can ask a running app about its database instead of opening it (the
+ * embedded database allows one process at a time).
+ */
+export const health: { migrations?: MigrationStatus } = {}
+
 const api = new Hono<AppEnv>()
 
 // Every API request knows who is asking, in both modes.
 api.use('*', withIdentity)
 
 export const apiRoutes = api
-  .get('/health', (c) => c.json({ ok: true }))
+  .get('/health', (c) =>
+    c.json({
+      ok: true,
+      authMode: env.AUTH_MODE,
+      dbKind: env.dbKind,
+      migrations: health.migrations ?? null,
+    }),
+  )
   .get('/me', (c) =>
     c.json<MeResponse>({
       authMode: env.AUTH_MODE,
