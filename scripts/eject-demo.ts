@@ -53,8 +53,14 @@ if (!changed) {
 }
 
 // Removing the blocks leaves imports behind that nothing uses any more.
+// --unsafe is what lets Biome delete them; best effort, so a non-zero exit
+// here is reported rather than fatal.
 console.log('\ntidying up…')
-execFileSync('npx', ['biome', 'check', '--write', '.'], { stdio: 'inherit' })
+try {
+  execFileSync('npx', ['biome', 'check', '--write', '--unsafe', '.'], { stdio: 'inherit' })
+} catch {
+  console.log('(could not tidy automatically -- run: npm run format)')
+}
 
 console.log('\nDone. Next:')
 console.log('  npm run db:generate   # record the dropped table')
