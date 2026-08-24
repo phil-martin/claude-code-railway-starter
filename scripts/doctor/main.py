@@ -15,7 +15,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from doctor import checks, persona, ui  # noqa: E402
+from doctor import accounts, checks, persona, ui  # noqa: E402
 
 FIXERS = {
     "node": checks.fix_node,
@@ -119,7 +119,14 @@ def main() -> int:
     parser.add_argument("--yes", "-y", action="store_true", help="do not ask before installing")
     parser.add_argument("--reconfigure", action="store_true", help="ask the experience question again")
     parser.add_argument("--persona", choices=list(persona.PERSONAS), help="set the experience level directly")
+    parser.add_argument("--enable-accounts", action="store_true", help="turn sign-in on")
+    parser.add_argument("--disable-accounts", action="store_true", help="turn sign-in off")
     args = parser.parse_args()
+
+    if args.enable_accounts:
+        return accounts.enable()
+    if args.disable_accounts:
+        return accounts.disable()
 
     quiet = args.json
 
