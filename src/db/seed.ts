@@ -3,7 +3,9 @@ import { isMain } from '~/is-main'
 import { AMBIENT_USER_ID, ensureAmbientUser } from './ambient'
 import { closeDb, db } from './index'
 import { runMigrations } from './migrate'
+/* demo:start */
 import { notes } from './schema'
+/* demo:end */
 
 /** Puts the database into a sensible starting state. Safe to run repeatedly. */
 export async function seed() {

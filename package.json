@@ -19,7 +19,9 @@
     "db:migrate": "tsx src/db/migrate.ts",
     "db:seed": "tsx src/db/seed.ts",
     "db:reset": "tsx src/db/reset.ts",
-    "deploy": "bash scripts/deploy.sh"
+    "deploy": "bash scripts/deploy.sh",
+    "screenshot": "tsx scripts/screenshot.ts",
+    "eject-demo": "tsx scripts/eject-demo.ts"
   },
   "dependencies": {
     "@electric-sql/pglite": "^0.5.7",

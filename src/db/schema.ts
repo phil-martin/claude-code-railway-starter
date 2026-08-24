@@ -82,11 +82,12 @@ export const verification = pgTable('verification', {
     .notNull(),
 })
 
-/* -------------------------------------------------------------------------
+/* demo:start -------------------------------------------------------------
  * Demo feature: notes.
  *
- * This is example content. `npm run eject-demo` removes it. Everything below
- * this line is safe to delete; everything above it is not.
+ * Example content. `npm run eject-demo` deletes everything between these two
+ * markers, along with the pages and routes that use it. Everything above is
+ * the actual foundation and is not touched.
  * ---------------------------------------------------------------------- */
 
 export const notes = pgTable('notes', {
@@ -108,3 +109,4 @@ export const notesRelations = relations(notes, ({ one }) => ({
 
 export type Note = typeof notes.$inferSelect
 export type User = typeof user.$inferSelect
+/* demo:end */
