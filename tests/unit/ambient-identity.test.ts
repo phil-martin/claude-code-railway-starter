@@ -1,5 +1,5 @@
 import { beforeAll, describe, expect, it } from 'vitest'
-import type { MeResponse } from '~/shared/types'
+import type { Actor, MeResponse } from '~/shared/types'
 import { bootTestApp } from './setup-app'
 
 /** AUTH_MODE=none: nobody signs in, but everything still has an owner. */
@@ -21,27 +21,23 @@ describe('with accounts turned off', () => {
     expect(res.status).toBe(404)
   })
 
-  it('lets an anonymous visitor read and write, and records an owner', async () => {
-    const created = await app.request('/api/notes', {
-      method: 'POST',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ title: 'Volume of a cylinder', body: 'pi r^2 h' }),
-    })
-    expect(created.status).toBe(201)
-    const note = (await created.json()) as { id: string; ownerId: string }
-    expect(note.ownerId).toBe('ambient-actor')
-
-    const list = (await (await app.request('/api/notes')).json()) as unknown[]
-    expect(list).toHaveLength(1)
+  it('lets a protected route through without anyone signing in', async () => {
+    const res = await app.request('/api/account')
+    expect(res.status).toBe(200)
+    const actor = (await res.json()) as Actor
+    expect(actor.id).toBe('ambient-actor')
   })
 
-  it('explains bad input in one sentence', async () => {
-    const res = await app.request('/api/notes', {
-      method: 'POST',
+  it('still writes changes against a real identity', async () => {
+    const res = await app.request('/api/account', {
+      method: 'PATCH',
       headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ title: '' }),
+      body: JSON.stringify({ name: 'The Calculator' }),
     })
-    expect(res.status).toBe(400)
-    expect(await res.json()).toEqual({ error: 'Give it a title.' })
+    expect(res.status).toBe(200)
+    expect((await res.json()) as Actor).toMatchObject({
+      id: 'ambient-actor',
+      name: 'The Calculator',
+    })
   })
 })

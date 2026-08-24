@@ -12,6 +12,7 @@ const FILES = [
   'src/server/routes/notes.ts',
   'src/client/pages/Notes.tsx',
   'tests/e2e/smoke.spec.ts',
+  'tests/unit/notes-demo.test.ts',
 ]
 
 const EDIT = ['src/db/schema.ts', 'src/db/seed.ts', 'src/client/App.tsx', 'src/server/app.ts']

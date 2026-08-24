@@ -1,4 +1,6 @@
+/* demo:start */
 import { count } from 'drizzle-orm'
+/* demo:end */
 import { isMain } from '~/is-main'
 import { AMBIENT_USER_ID, ensureAmbientUser } from './ambient'
 import { closeDb, db } from './index'
@@ -12,6 +14,7 @@ export async function seed() {
   await runMigrations()
   await ensureAmbientUser(db)
 
+  /* demo:start */
   const [existing] = await db.select({ n: count() }).from(notes)
   if ((existing?.n ?? 0) > 0) return { created: 0 }
 
@@ -28,6 +31,7 @@ export async function seed() {
     },
   ])
   return { created: 2 }
+  /* demo:end */
 }
 
 if (isMain(import.meta.url)) {

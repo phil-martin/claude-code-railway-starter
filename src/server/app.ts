@@ -4,6 +4,7 @@ import { env } from '~/env'
 import type { MeResponse } from '~/shared/types'
 import { auth } from './auth'
 import { currentActor, withIdentity } from './identity'
+import { accountRoutes } from './routes/account'
 import { devMailRoutes } from './routes/dev-mail'
 /* demo:start */
 import { notesRoutes } from './routes/notes'
@@ -24,6 +25,7 @@ export const apiRoutes = api
     }),
   )
   /* demo:start */
+  .route('/account', accountRoutes)
   .route('/notes', notesRoutes)
 /* demo:end */
 

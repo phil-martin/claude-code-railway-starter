@@ -20,10 +20,15 @@ describe('with accounts turned on', () => {
     ;({ app, mailDir } = await bootTestApp('accounts'))
   })
 
-  it('turns strangers away', async () => {
-    const res = await app.request('/api/notes')
+  it('turns strangers away from protected routes', async () => {
+    const res = await app.request('/api/account')
     expect(res.status).toBe(401)
     expect(await res.json()).toEqual({ error: 'Please sign in first.' })
+  })
+
+  it('still answers who-am-I for a visitor, with nobody', async () => {
+    const body = (await (await app.request('/api/me')).json()) as MeResponse
+    expect(body).toEqual({ authMode: 'accounts', actor: null })
   })
 
   it('signs someone up and recognises them afterwards', async () => {
@@ -35,27 +40,6 @@ describe('with accounts turned on', () => {
     ).json()) as MeResponse
     expect(me.actor?.email).toBe('ada@example.com')
     expect(me.actor?.isAmbient).toBe(false)
-  })
-
-  it('keeps one person’s data away from another’s', async () => {
-    const ada = cookieFrom(await signUp('ada2@example.com', 'Ada'))
-    const grace = cookieFrom(await signUp('grace@example.com', 'Grace'))
-
-    await app.request('/api/notes', {
-      method: 'POST',
-      headers: { 'content-type': 'application/json', cookie: ada },
-      body: JSON.stringify({ title: 'Ada only' }),
-    })
-
-    const adaSees = (await (
-      await app.request('/api/notes', { headers: { cookie: ada } })
-    ).json()) as unknown[]
-    const graceSees = (await (
-      await app.request('/api/notes', { headers: { cookie: grace } })
-    ).json()) as unknown[]
-
-    expect(adaSees).toHaveLength(1)
-    expect(graceSees).toHaveLength(0)
   })
 
   it('delivers a working password reset link without any email account', async () => {
