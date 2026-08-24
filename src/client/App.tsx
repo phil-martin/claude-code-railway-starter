@@ -1,6 +1,7 @@
 import { authClient } from './auth-client'
 import { Button, Spinner } from './components/ui'
 import { ForgotPasswordPage, ResetPasswordPage, SignInPage, SignUpPage } from './pages/auth'
+import { HomePage } from './pages/Home'
 /* demo:start */
 import { NotesPage } from './pages/Notes'
 /* demo:end */
@@ -14,8 +15,9 @@ import { useSession } from './session'
  * it stays reachable when nobody is signed in.
  */
 const routes: Route[] = [
+  { path: '/', element: () => <HomePage /> },
   /* demo:start */
-  { path: '/', element: () => <NotesPage /> },
+  { path: '/notes', element: () => <NotesPage /> },
   /* demo:end */
   { path: '/sign-in', element: () => <SignInPage /> },
   { path: '/sign-up', element: () => <SignUpPage /> },

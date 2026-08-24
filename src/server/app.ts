@@ -24,8 +24,8 @@ export const apiRoutes = api
       actor: currentActor(c),
     }),
   )
-  /* demo:start */
   .route('/account', accountRoutes)
+  /* demo:start */
   .route('/notes', notesRoutes)
 /* demo:end */
 

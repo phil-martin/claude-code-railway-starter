@@ -11,7 +11,7 @@ import { existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 const FILES = [
   'src/server/routes/notes.ts',
   'src/client/pages/Notes.tsx',
-  'tests/e2e/smoke.spec.ts',
+  'tests/e2e/notes.spec.ts',
   'tests/unit/notes-demo.test.ts',
 ]
 
