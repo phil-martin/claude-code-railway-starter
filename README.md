@@ -91,5 +91,5 @@ up to Railway, which has a free tier.
 There is no monorepo, no code generation step and no routing library. A
 forty-line router lives in `src/client/router.tsx` where you can read all of it.
 
-See `docs/architecture.md` for how the pieces fit and `docs/decisions.md` for
-why each was chosen.
+See `docs/architecture.md` for how the pieces fit, `docs/decisions.md` for why
+each was chosen, and `docs/ci/` for a GitHub Actions workflow you can drop in.
