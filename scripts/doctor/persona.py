@@ -27,6 +27,7 @@ PERSONAS: dict[str, dict[str, str]] = {
             "You describe what the app should do; it shows you the result."
         ),
         "summary": "no experience",
+        "confirmation": "You will never be asked a technical question.",
     },
     "beginner": {
         "title": "A little — I can read code, or I'm learning",
@@ -35,6 +36,7 @@ PERSONAS: dict[str, dict[str, str]] = {
             "and why, one idea at a time."
         ),
         "summary": "beginner",
+        "confirmation": "I will make the technical calls and tell you what changed.",
     },
     "engineer": {
         "title": "I'm a software engineer",
@@ -43,6 +45,7 @@ PERSONAS: dict[str, dict[str, str]] = {
             "No explanations you did not ask for."
         ),
         "summary": "engineer",
+        "confirmation": "Terse, with trade-offs surfaced and choices put to you.",
     },
 }
 

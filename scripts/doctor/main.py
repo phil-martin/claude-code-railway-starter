@@ -80,24 +80,37 @@ def as_json(findings: list[checks.Finding], persona_name: str | None) -> str:
 
 
 def repair(findings: list[checks.Finding], assume_yes: bool) -> list[checks.Finding]:
-    """Fixes what it can, then re-checks everything so the report is true."""
+    """
+    Fixes what it can, re-checks, and goes round again.
+
+    One pass is not enough: installing the libraries is what makes the database
+    checkable in the first place, so a fix can reveal the next problem. Each
+    fix is attempted once, so nothing that genuinely cannot be fixed is retried
+    in a loop.
+    """
+
     def ask(question: str, default: bool = True) -> bool:
         # Anything that changes the machine itself asks with default=False, so
         # an unattended run never installs software behind someone's back.
         return True if assume_yes else ui.confirm(question, default)
 
-    acted = False
+    attempted: set[str] = set()
 
-    for finding in findings:
-        if finding.ok or not finding.fixable:
-            continue
-        ui.say(f"  {ui.dim('…')} {finding.problem} {ui.dim(f'Fixing: {finding.remedy}.')}")
-        ok, message = FIXERS[finding.id](ask)
-        acted = True
-        if not ok and message:
-            ui.say(f"  {ui.CROSS} {message}")
+    for _ in range(4):
+        pending = [f for f in findings if not f.ok and f.fixable and f.id not in attempted]
+        if not pending:
+            break
 
-    return gather() if acted else findings
+        for finding in pending:
+            attempted.add(finding.id)
+            ui.say(f"  {ui.dim('…')} {finding.problem} {ui.dim(f'Fixing: {finding.remedy}.')}")
+            ok, message = FIXERS[finding.id](ask)
+            if not ok and message:
+                ui.say(f"  {ui.CROSS} {message}")
+
+        findings = gather()
+
+    return findings
 
 
 def report(findings: list[checks.Finding]) -> None:
@@ -147,7 +160,7 @@ def main() -> int:
         )
         if freshly_chosen and not quiet:
             ui.say()
-            ui.say(f"  {ui.TICK} Set up for: {persona.PERSONAS[persona_name]['title'].lower()}")
+            ui.say(f"  {ui.TICK} Got it. {persona.PERSONAS[persona_name]['confirmation']}")
             ui.say()
 
     findings = gather()
