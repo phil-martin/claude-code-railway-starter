@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { authClient } from '../auth-client'
-import { Button, Card, Field, Input, Notice } from '../components/ui'
+import { Button, Card, Field, Notice } from '../components/ui'
 import { Link, navigate } from '../router'
 
 /* These screens are only ever reachable when the server runs with
@@ -35,17 +35,20 @@ export function SignInPage() {
   return (
     <Shell title="Sign in">
       <form className="space-y-4" onSubmit={submit}>
-        <Field label="Email">
-          <Input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
-        </Field>
-        <Field label="Password">
-          <Input
-            type="password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            required
-          />
-        </Field>
+        <Field
+          label="Email"
+          type="email"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          required
+        />
+        <Field
+          label="Password"
+          type="password"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          required
+        />
         <Notice>{error}</Notice>
         <Button type="submit" className="w-full" disabled={busy}>
           Sign in
@@ -84,21 +87,22 @@ export function SignUpPage() {
   return (
     <Shell title="Create an account">
       <form className="space-y-4" onSubmit={submit}>
-        <Field label="Name">
-          <Input value={name} onChange={(e) => setName(e.target.value)} required />
-        </Field>
-        <Field label="Email">
-          <Input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
-        </Field>
-        <Field label="Password">
-          <Input
-            type="password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            minLength={8}
-            required
-          />
-        </Field>
+        <Field label="Name" value={name} onChange={(e) => setName(e.target.value)} required />
+        <Field
+          label="Email"
+          type="email"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          required
+        />
+        <Field
+          label="Password"
+          type="password"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          minLength={8}
+          required
+        />
         <Notice>{error}</Notice>
         <Button type="submit" className="w-full" disabled={busy}>
           Create account
@@ -142,9 +146,13 @@ export function ForgotPasswordPage() {
         </Notice>
       ) : (
         <form className="space-y-4" onSubmit={submit}>
-          <Field label="Email">
-            <Input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
-          </Field>
+          <Field
+            label="Email"
+            type="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            required
+          />
           <Notice>{error}</Notice>
           <Button type="submit" className="w-full">
             Send reset link
@@ -172,15 +180,14 @@ export function ResetPasswordPage() {
     <Shell title="Choose a new password">
       {token ? (
         <form className="space-y-4" onSubmit={submit}>
-          <Field label="New password">
-            <Input
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              minLength={8}
-              required
-            />
-          </Field>
+          <Field
+            label="New password"
+            type="password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            minLength={8}
+            required
+          />
           <Notice>{error}</Notice>
           <Button type="submit" className="w-full">
             Save new password
