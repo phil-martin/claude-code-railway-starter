@@ -1,0 +1,57 @@
+#!/usr/bin/env bash
+#
+# One command to get this project working, and to find out why it isn't.
+#
+#   ./doctor              check everything, fix what can be fixed
+#   ./doctor --check      report only, change nothing
+#   ./doctor --json       machine-readable, for hooks and CI
+#
+# This file exists only to guarantee a usable Python. Everything real lives in
+# scripts/doctor/, because writing it in Bash would be a punishment.
+
+set -euo pipefail
+cd "$(dirname "$0")"
+
+MIN_MINOR=9   # we need Python 3.9 or newer
+
+usable() {
+  [ -x "$(command -v "$1" 2>/dev/null)" ] || return 1
+  "$1" -c "import sys; sys.exit(0 if sys.version_info >= (3, $MIN_MINOR) else 1)" 2>/dev/null
+}
+
+PY=""
+for candidate in python3 python3.13 python3.12 python3.11 python3.10 python3.9 python; do
+  if usable "$candidate"; then PY="$candidate"; break; fi
+done
+
+if [ -z "$PY" ]; then
+  echo ""
+  echo "  This project needs Python 3.$MIN_MINOR or newer, and I could not find it."
+  echo ""
+  case "$(uname -s)" in
+    Darwin)
+      echo "  On a Mac, the usual way is:"
+      echo "      brew install python3"
+      echo "  If you do not have Homebrew, install it from https://brew.sh first."
+      ;;
+    Linux)
+      echo "  On Ubuntu or Debian:"
+      echo "      sudo apt update && sudo apt install -y python3"
+      echo "  On Fedora:"
+      echo "      sudo dnf install -y python3"
+      ;;
+    MINGW*|MSYS*|CYGWIN*)
+      echo "  On Windows, install Python from https://python.org/downloads"
+      echo "  and tick \"Add python.exe to PATH\" during setup."
+      ;;
+    *)
+      echo "  Install Python 3 from https://python.org/downloads"
+      ;;
+  esac
+  echo ""
+  echo "  Then run ./doctor again."
+  echo ""
+  exit 2
+fi
+
+exec "$PY" scripts/doctor/main.py "$@"
